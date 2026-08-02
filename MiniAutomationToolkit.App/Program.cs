@@ -1,5 +1,6 @@
 ﻿using MiniAutomationToolkit.Core.Helpers;
 using MiniAutomationToolkit.Core.Models;
+using MiniAutomationToolkit.Core.Pages;
 using MiniAutomationToolkit.Core.Services;
 
 Console.WriteLine("MiniAutomationToolkit started");
@@ -127,3 +128,38 @@ foreach (var (name, email) in invalidUsers)
         Console.WriteLine($"Expected error: {ex.Message}");
     }
 }
+
+//задание 5
+
+Console.WriteLine();
+Console.WriteLine("=== Task 5. Page objects ===");
+
+// Разные типы страниц лежат в одном списке базового типа
+var pages = new List<BasePage>
+{
+    new LoginPage(),
+    new HomePage()
+};
+
+//  вызов один, а данные подставляет конкретный класс
+foreach (BasePage page in pages)
+{
+    page.Load();
+}
+
+// GroupBy группирует страницы по URL, Where оставляет группы
+// с более чем одним элементом, Select берёт сам адрес
+List<string> duplicateUrls = pages
+    .GroupBy(page => page.Url)
+    .Where(group => group.Count() > 1)
+    .Select(group => group.Key)
+    .ToList();
+
+// Одинаковые адреса у разных страниц — ошибка конфигурации
+if (duplicateUrls.Any())
+{
+    throw new InvalidOperationException(
+        $"Duplicate page URLs found: {string.Join(", ", duplicateUrls)}");
+}
+
+Console.WriteLine("All page URLs are unique");
