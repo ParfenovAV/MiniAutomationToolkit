@@ -5,6 +5,7 @@ using MiniAutomationToolkit.Core.Services;
 Console.WriteLine("MiniAutomationToolkit started");
 Console.WriteLine();
 
+// задание2
 Console.WriteLine("=== Task 2. Discount calculator ===");
 
 // Подготовка входных данных: наборы "сумма заказа + тип клиента".
@@ -29,7 +30,7 @@ foreach (var (amount, client) in orders)
 }
 
 
-
+//задание3
 Console.WriteLine();
 Console.WriteLine("=== Task 3. File searcher ===");
 
@@ -82,4 +83,47 @@ try
 catch (FileNotFoundException ex)
 {
     Console.WriteLine($"Expected error: {ex.Message}");
+}
+
+//задание 4
+Console.WriteLine();
+Console.WriteLine("=== Task 4. Immutable user ===");
+
+// Успешное создание корректного пользователя
+var user = new UserDto("Alex Smith", "alex@example.com");
+Console.WriteLine($"Created user: {user}");
+
+// Равенство по значению: разные объекты с одинаковыми данными равны
+var sameUser = new UserDto("Alex Smith", "alex@example.com");
+Console.WriteLine($"user == sameUser: {user == sameUser}");
+Console.WriteLine($"ReferenceEquals(user, sameUser): {ReferenceEquals(user, sameUser)}");
+
+// Свойства только для чтения: строка ниже не компилируется
+// user.Name = "Bob";
+
+// Проверка отсутствия сеттера во время выполнения
+bool nameIsWritable = typeof(UserDto).GetProperty(nameof(UserDto.Name))!.CanWrite;
+Console.WriteLine($"Name property is writable: {nameIsWritable}");
+
+// Четыре некорректных набора данных из задания
+var invalidUsers = new (string Name, string Email)[]
+{
+    ("", "alex@example.com"),              // пустое имя
+    ("Alex Smith", ""),                    // пустой email
+    ("Alex Smith", "alex.example.com"),    // email без @
+    ("Alex Smith", "alex @example.com")    // email с пробелом
+};
+
+// try/catch не даёт ошибочным сценариям завершить приложение
+foreach (var (name, email) in invalidUsers)
+{
+    try
+    {
+        var invalidUser = new UserDto(name, email);
+        Console.WriteLine($"Unexpected success: {invalidUser}");
+    }
+    catch (ArgumentException ex)
+    {
+        Console.WriteLine($"Expected error: {ex.Message}");
+    }
 }
