@@ -3,11 +3,12 @@ using MiniAutomationToolkit.Core.Extensions;
 using MiniAutomationToolkit.Core.Helpers;
 using MiniAutomationToolkit.Core.Models;
 using MiniAutomationToolkit.Core.Pages;
+using MiniAutomationToolkit.Core.Repositories;
 using MiniAutomationToolkit.Core.Services;
 using MiniAutomationToolkit.Core.Simulations;
 using MiniAutomationToolkit.Core.Validation;
 using System.Diagnostics;
-using MiniAutomationToolkit.Core.Validation;
+
 
 Console.WriteLine("MiniAutomationToolkit started");
 Console.WriteLine();
@@ -286,5 +287,39 @@ foreach (int number in numbers)
     catch (ValidationException ex)
     {
         Console.WriteLine($"Expected error: {ex.Message}");
+    }
+}
+
+
+
+Console.WriteLine();
+Console.WriteLine("=== Task 11. Product repository ===");
+
+// Путь от папки с exe, как в Заданиях 6 и 9
+string productsPath = Path.Combine(AppContext.BaseDirectory, "data", "products.csv");
+
+List<Product> products = ProductRepository.LoadFromCsv(productsPath);
+Console.WriteLine($"Loaded products: {products.Count}");
+
+// Два бюджета: при 10 товары найдутся, при 1 — нет
+decimal[] budgets = [10m, 1m];
+
+foreach (decimal budget in budgets)
+{
+    List<string> affordable = ProductRepository.GetAffordableProducts(
+        products,
+        ProductCategory.Food,
+        budget);
+
+    Console.WriteLine($"Food products under {budget:0.##}:");
+
+    // Задание требует отдельного сообщения для пустого результата
+    if (affordable.Count == 0)
+    {
+        Console.WriteLine("No products found");
+    }
+    else
+    {
+        Console.WriteLine(string.Join(", ", affordable));
     }
 }
