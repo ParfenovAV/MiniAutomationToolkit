@@ -3,6 +3,7 @@ using MiniAutomationToolkit.Core.Models;
 using MiniAutomationToolkit.Core.Pages;
 using MiniAutomationToolkit.Core.Services;
 using MiniAutomationToolkit.Core.Configuration;
+using MiniAutomationToolkit.Core.Extensions;
 
 Console.WriteLine("MiniAutomationToolkit started");
 Console.WriteLine();
@@ -190,4 +191,31 @@ try
 catch (KeyNotFoundException ex)
 {
     Console.WriteLine($"Expected error: {ex.Message}");
+}
+
+
+
+Console.WriteLine();
+Console.WriteLine("=== Task 7. String extensions ===");
+
+// Тип string? — потому что в наборе есть null
+var urls = new string?[]
+{
+    "https://google.com",
+    "http://example.org",
+    "ftp://files.example.com",
+    null,
+    "HTTPS://SITE.EXAMPLE.COM"
+};
+
+foreach (string? url in urls)
+{
+    // Вызов как у метода экземпляра строки — в этом суть метода расширения.
+    // На значении null тоже работает и не бросает исключение
+    bool hasScheme = url.HasHttpScheme();
+
+    // ?? подставляет текст для null, чтобы в консоли была видна строка,
+    // а не пустое место. ,-26 выравнивает столбец по левому краю
+    string displayed = url ?? "<null>";
+    Console.WriteLine($"{displayed,-26} → {hasScheme.ToString().ToLowerInvariant()}");
 }
