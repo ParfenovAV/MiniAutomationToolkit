@@ -2,11 +2,12 @@
 using MiniAutomationToolkit.Core.Models;
 using MiniAutomationToolkit.Core.Pages;
 using MiniAutomationToolkit.Core.Services;
+using MiniAutomationToolkit.Core.Configuration;
 
 Console.WriteLine("MiniAutomationToolkit started");
 Console.WriteLine();
 
-// задание2
+
 Console.WriteLine("=== Task 2. Discount calculator ===");
 
 // Подготовка входных данных: наборы "сумма заказа + тип клиента".
@@ -31,7 +32,6 @@ foreach (var (amount, client) in orders)
 }
 
 
-//задание3
 Console.WriteLine();
 Console.WriteLine("=== Task 3. File searcher ===");
 
@@ -86,7 +86,6 @@ catch (FileNotFoundException ex)
     Console.WriteLine($"Expected error: {ex.Message}");
 }
 
-//задание 4
 Console.WriteLine();
 Console.WriteLine("=== Task 4. Immutable user ===");
 
@@ -129,8 +128,6 @@ foreach (var (name, email) in invalidUsers)
     }
 }
 
-//задание 5
-
 Console.WriteLine();
 Console.WriteLine("=== Task 5. Page objects ===");
 
@@ -163,3 +160,34 @@ if (duplicateUrls.Any())
 }
 
 Console.WriteLine("All page URLs are unique");
+
+
+
+Console.WriteLine();
+Console.WriteLine("=== Task 6. Application configuration ===");
+
+// AppContext.BaseDirectory — папка с exe, поэтому путь не зависит
+// от того, откуда запущено приложение: из Visual Studio или через dotnet run
+string configPath = Path.Combine(AppContext.BaseDirectory, "data", "appsettings.txt");
+var config = new AppConfig(configPath);
+
+// Один и тот же метод возвращает разные типы — за это отвечает <T>
+string baseUrl = config.GetSetting<string>("baseUrl");
+int timeout = config.GetSetting<int>("timeout");
+bool headless = config.GetSetting<bool>("headless");
+int retryCount = config.GetSetting<int>("retryCount");
+
+Console.WriteLine($"baseUrl: {baseUrl} ({baseUrl.GetType().Name})");
+Console.WriteLine($"timeout: {timeout} ({timeout.GetType().Name})");
+Console.WriteLine($"headless: {headless} ({headless.GetType().Name})");
+Console.WriteLine($"retryCount: {retryCount} ({retryCount.GetType().Name})");
+
+// Обработка отсутствующего ключа
+try
+{
+    config.GetSetting<string>("missingKey");
+}
+catch (KeyNotFoundException ex)
+{
+    Console.WriteLine($"Expected error: {ex.Message}");
+}
