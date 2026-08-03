@@ -1,11 +1,13 @@
-﻿using MiniAutomationToolkit.Core.Helpers;
+﻿using MiniAutomationToolkit.Core.Configuration;
+using MiniAutomationToolkit.Core.Extensions;
+using MiniAutomationToolkit.Core.Helpers;
 using MiniAutomationToolkit.Core.Models;
 using MiniAutomationToolkit.Core.Pages;
 using MiniAutomationToolkit.Core.Services;
-using MiniAutomationToolkit.Core.Configuration;
-using MiniAutomationToolkit.Core.Extensions;
-using System.Diagnostics;
 using MiniAutomationToolkit.Core.Simulations;
+using MiniAutomationToolkit.Core.Validation;
+using System.Diagnostics;
+using MiniAutomationToolkit.Core.Validation;
 
 Console.WriteLine("MiniAutomationToolkit started");
 Console.WriteLine();
@@ -266,3 +268,23 @@ Console.WriteLine($"missing.txt result: {(missingContent is null ? "null" : miss
 // Содержимое созданного лог-файла
 Console.WriteLine("errors.log content:");
 Console.WriteLine(File.ReadAllText(logPath));
+
+
+Console.WriteLine();
+Console.WriteLine("=== Task 10. Guard validation ===");
+
+// Положительное, отрицательное и граничное значение
+int[] numbers = [5, -5, 0];
+
+foreach (int number in numbers)
+{
+    try
+    {
+        Guard.EnsurePositive(number);
+        Console.WriteLine($"{number} passed validation");
+    }
+    catch (ValidationException ex)
+    {
+        Console.WriteLine($"Expected error: {ex.Message}");
+    }
+}
