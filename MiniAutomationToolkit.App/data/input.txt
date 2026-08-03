@@ -1,0 +1,3 @@
+﻿First line of the input file.
+Second line with some text.
+Third line for demonstration.
