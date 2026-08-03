@@ -4,6 +4,8 @@ using MiniAutomationToolkit.Core.Pages;
 using MiniAutomationToolkit.Core.Services;
 using MiniAutomationToolkit.Core.Configuration;
 using MiniAutomationToolkit.Core.Extensions;
+using System.Diagnostics;
+using MiniAutomationToolkit.Core.Simulations;
 
 Console.WriteLine("MiniAutomationToolkit started");
 Console.WriteLine();
@@ -219,3 +221,22 @@ foreach (string? url in urls)
     string displayed = url ?? "<null>";
     Console.WriteLine($"{displayed,-26} → {hasScheme.ToString().ToLowerInvariant()}");
 }
+
+
+
+Console.WriteLine();
+Console.WriteLine("=== Task 8. Long operation ===");
+
+var simulator = new LongOperationSimulator();
+
+// Блокирующий вариант — для сравнения с асинхронным
+var syncWatch = Stopwatch.StartNew();
+string syncResult = simulator.LongOperation();
+syncWatch.Stop();
+Console.WriteLine($"LongOperation result: {syncResult}, elapsed: {syncWatch.ElapsedMilliseconds} ms");
+
+// Асинхронный вариант: только await, без .Result и .Wait()
+var asyncWatch = Stopwatch.StartNew();
+string asyncResult = await simulator.LongOperationAsync();
+asyncWatch.Stop();
+Console.WriteLine($"LongOperationAsync result: {asyncResult}, elapsed: {asyncWatch.ElapsedMilliseconds} ms");
