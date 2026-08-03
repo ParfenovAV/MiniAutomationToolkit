@@ -240,3 +240,29 @@ var asyncWatch = Stopwatch.StartNew();
 string asyncResult = await simulator.LongOperationAsync();
 asyncWatch.Stop();
 Console.WriteLine($"LongOperationAsync result: {asyncResult}, elapsed: {asyncWatch.ElapsedMilliseconds} ms");
+
+
+
+Console.WriteLine();
+Console.WriteLine("=== Task 9. Error logger ===");
+
+var logger = new ErrorLogger();
+
+// Пути строятся от папки с exe, как и в Задании 6
+string dataDirectory = Path.Combine(AppContext.BaseDirectory, "data");
+string inputPath = Path.Combine(dataDirectory, "input.txt");
+string missingPath = Path.Combine(dataDirectory, "missing.txt");
+string logPath = Path.Combine(dataDirectory, "errors.log");
+
+// Сценарий 1: файл существует, метод возвращает содержимое
+string? content = logger.TryReadFile(inputPath, logPath);
+Console.WriteLine("input.txt content:");
+Console.WriteLine(content);
+
+// Сценарий 2: файла нет — метод возвращает null и пишет в лог
+string? missingContent = logger.TryReadFile(missingPath, logPath);
+Console.WriteLine($"missing.txt result: {(missingContent is null ? "null" : missingContent)}");
+
+// Содержимое созданного лог-файла
+Console.WriteLine("errors.log content:");
+Console.WriteLine(File.ReadAllText(logPath));
